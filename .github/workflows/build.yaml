@@ -16,6 +16,7 @@ jobs:
       - name: Install and Build
         run: |
           bun install
+          bun run typecheck
           bun run build
       - name: Move assets to Dist branch
         env:
