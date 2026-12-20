@@ -52,12 +52,9 @@ class Suit {
   }
 
   static getColorBySuit(type: SuitType): Color {
-    const redSuit: Readonly<SuitType[]> = [
-      SuitTypes.DIAMONDS,
-      SuitTypes.HEARTS,
-    ];
-
-    return redSuit.includes(type) ? Palette.RED : Palette.BLACK;
+    return type === SuitTypes.DIAMONDS || type === SuitTypes.HEARTS
+      ? Palette.RED
+      : Palette.BLACK;
   }
 
   constructor(type: SuitType) {
