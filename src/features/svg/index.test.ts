@@ -38,3 +38,24 @@ test("numeric schema accepts valid values and rejects invalid types", () => {
     expect(schema.attributes.width.safeParse(value).success).toBe(false);
   }
 });
+
+test("Svg.parse applies transform before schema validation", () => {
+  const result = Svg.parse(validSvg, (content) => {
+    const svg = content.svg as { "@": Record<string, unknown> };
+
+    delete svg["@"].width;
+    delete svg["@"].height;
+    svg["@"].viewBox = "0 0 72 72";
+  });
+
+  const rootAttributes = result.svg["@"];
+
+  expect("viewBox" in rootAttributes ? rootAttributes.viewBox : undefined).toBe(
+    "0 0 72 72"
+  );
+  expect(() =>
+    Svg.parse(validSvg, (content) => {
+      delete content.svg;
+    })
+  ).toThrow();
+});
