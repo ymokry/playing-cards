@@ -111,7 +111,7 @@ export default {
   getRect: (type: RectType): RectDef => {
     const resource = registry[ResourceTypes.RECT].get(type);
 
-    assert(resource, `Pattern ${type} doesn't exist`);
+    assert(resource, `Rect ${type} doesn't exist`);
 
     return resource.rect;
   },
