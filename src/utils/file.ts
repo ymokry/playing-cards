@@ -47,7 +47,7 @@ export const prepareDist = async (): Promise<void> => {
   await mkdir(paths.dist, { recursive: true });
 };
 
-export const saveCard = (
+export const saveCard = async (
   cardName: string,
   cardContent: string
 ): Promise<number> => {
