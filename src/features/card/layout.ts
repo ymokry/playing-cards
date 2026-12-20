@@ -15,7 +15,7 @@ export type LayoutElement =
   | ({ type: typeof resourceConstants.ResourceTypes.COURT } & CourtUseOptions)
   | ({ type: typeof resourceConstants.ResourceTypes.RANK } & Omit<
       RankUseOptions,
-      typeof svgConstants.AttributeNames.FILL
+      typeof svgConstants.AttributeNames.STROKE
     >)
   | ({ type: typeof resourceConstants.ResourceTypes.SUIT } & SuitUseOptions)
   | ({
