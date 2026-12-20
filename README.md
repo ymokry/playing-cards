@@ -39,7 +39,7 @@ bun run typecheck
 bun run test
 ```
 
-Husky runs the type check, lint, and format checks on staged files at commit time. Commitlint enforces Conventional Commits.
+Husky runs typecheck for the whole project, also runs lint and format on staged files at commit time. Commitlint enforces Conventional Commits.
 
 ## Publishing
 
