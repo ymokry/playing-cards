@@ -38,10 +38,10 @@ const suitSizes = {
   XS: PPI / 8,
 } as const;
 
-const GAP = PPI / SAFE_ZONE_OFFSET;
+const BASE_GAP = PPI / SAFE_ZONE_OFFSET;
 const gaps = {
-  LG: GAP * GAP,
-  MD: GAP,
+  LG: BASE_GAP * BASE_GAP,
+  MD: BASE_GAP,
 } as const;
 
 const signRank = {
@@ -70,10 +70,10 @@ const numericContent = {
   },
   ROWS: {
     TOP: content.MARGIN,
-    CENTER_TOP: content.MARGIN + suitSizes.XL - gaps.LG,
-    CENTER: content.MARGIN + suitSizes.XL,
-    CENTER_BOTTOM: content.MARGIN + suitSizes.XL + gaps.LG,
-    BOTTOM: content.MARGIN + suitSizes.XL * 2,
+    MIDDLE_TOP: content.MARGIN + suitSizes.XL - gaps.LG,
+    MIDDLE: content.MARGIN + suitSizes.XL,
+    MIDDLE_BOTTOM: content.MARGIN + suitSizes.XL + gaps.LG,
+    CENTER: content.MARGIN + suitSizes.XL * 2,
   },
 } as const;
 
