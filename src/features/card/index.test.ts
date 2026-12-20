@@ -285,4 +285,10 @@ describe("Card.get", () => {
     expect(cutRects[0]["@"].rx).toBe(12);
     expect(cutRects[0]["@"].ry).toBe(12);
   });
+
+  test("rejects an unknown card type", () => {
+    expect(() =>
+      Card.get({ type: "unknown" } as unknown as Parameters<typeof Card.get>[0])
+    ).toThrow("Unknown card type");
+  });
 });

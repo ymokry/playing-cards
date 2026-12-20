@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { mkdir, rm } from "node:fs/promises";
 import path from "node:path";
 import paths from "@/data/paths";
-import { saveCard } from "@/utils/file";
+import { getAsset, saveCard } from "@/utils/file";
 
 test("saveCard rejects invalid card names", async () => {
   const invalidNames = ["../escape", "", "a/b", "a b", "a.svg", "a\\b"];
@@ -14,6 +14,12 @@ test("saveCard rejects invalid card names", async () => {
       );
     })
   );
+});
+
+test("getAsset rejects an unknown asset type", () => {
+  expect(() =>
+    getAsset({ type: "unknown" } as unknown as Parameters<typeof getAsset>[0])
+  ).toThrow("Unknown asset type");
 });
 
 test("saveCard writes a valid card file", async () => {

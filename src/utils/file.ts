@@ -37,6 +37,11 @@ export const getAsset = (options: GetAssetOptions): BunFile => {
       );
       break;
     }
+    default: {
+      const exhaustive: never = options;
+
+      throw new Error(`Unknown asset type: ${JSON.stringify(exhaustive)}`);
+    }
   }
 
   return Bun.file(assetPath, { type: "image/svg+xml" });

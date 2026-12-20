@@ -137,6 +137,11 @@ export default {
         layout = getCutCard();
         break;
       }
+      default: {
+        const exhaustive: never = options;
+
+        throw new Error(`Unknown card type: ${JSON.stringify(exhaustive)}`);
+      }
     }
 
     return SVG.stringify(layout);
