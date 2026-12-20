@@ -56,7 +56,7 @@ class Court {
   }
 
   static isCourtRank(type: RankType): type is CourtRank {
-    return CourtRanks.includes(type as CourtRank);
+    return CourtRanks.some((rank) => rank === type);
   }
 
   constructor(type: CourtCard) {

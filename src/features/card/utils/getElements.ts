@@ -1,6 +1,6 @@
 import Suit, { type SuitType } from "@/features/suit";
 import Rank, { type RankType } from "@/features/rank";
-import Court, { type CourtCard } from "@/features/court";
+import Court from "@/features/court";
 import Rect, { constants as rectConstants } from "@/features/rect";
 import { constants as resourceConstants } from "@/features/resources";
 import { constants as svgConstants, type SVGContent } from "@/features/svg";
@@ -33,12 +33,16 @@ const getElements = (
   elements.forEach((item) => {
     switch (item.type) {
       case resourceConstants.ResourceTypes.COURT: {
+        if (!Court.isCourtRank(options.rank)) {
+          throw new Error(`Invalid court rank: ${options.rank}`);
+        }
+
         const { type: _type, ...attributes } = item;
 
         accumulateElements(
           content,
           svgConstants.ElementNames.USE,
-          Court.use(`${options.suit}_${options.rank}` as CourtCard, attributes)
+          Court.use(`${options.suit}_${options.rank}`, attributes)
         );
 
         break;

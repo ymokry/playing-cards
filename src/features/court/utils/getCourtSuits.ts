@@ -1,3 +1,4 @@
+import assert from "node:assert";
 import config from "@/data/config";
 import Suit, {
   constants as suitConstants,
@@ -11,8 +12,13 @@ import { type CourtCard } from "@/features/court/types";
 
 const getCourtSuit = (type: CourtCard): SuitType => {
   const [suit] = type.split("_");
+  const validSuit = Object.values(suitConstants.SuitTypes).find(
+    (value) => value === suit
+  );
 
-  return suit as SuitType;
+  assert(validSuit, `Invalid suit in court card: ${type}`);
+
+  return validSuit;
 };
 
 const defaultSuit: Readonly<SuitUseOptions> = {
