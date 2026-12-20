@@ -54,7 +54,14 @@ export const numericLayouts: Readonly<
   Record<Exclude<RankType, CourtRank>, Layout>
 > = {
   [rankConstants.RanksTypes.ACE]: {
-    unique: [{ type: "suit", size: 120, x: 60, y: 108 }],
+    unique: [
+      {
+        type: "suit",
+        size: config.numericContent.ACE.SIZE,
+        x: config.numericContent.ACE.X,
+        y: config.numericContent.ACE.Y,
+      },
+    ],
   },
   [rankConstants.RanksTypes.TWO]: {
     mirrored: [
