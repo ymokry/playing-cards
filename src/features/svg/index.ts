@@ -41,8 +41,14 @@ export {
 } from "@/features/svg/schema";
 
 export default {
-  parse: (input: string): SVGElement => {
-    const content = parser.parse(input);
+  parse: (
+    input: string,
+    transform?: (content: Record<string, unknown>) => void
+  ): SVGElement => {
+    const content = parser.parse(input) as Record<string, unknown>;
+
+    transform?.(content);
+
     const result = schema.elements[ElementNames.SVG].element.safeParse(content);
 
     assert(result.success, getParsingErrorMessage(result.error));

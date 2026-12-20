@@ -1,10 +1,7 @@
 import assert from "node:assert";
 import { type RankType } from "@/features/rank";
 import { constants as suitConstants } from "@/features/suit";
-import Svg, {
-  constants as svgConstants,
-  type UseAttributes,
-} from "@/features/svg";
+import { constants as svgConstants, type UseAttributes } from "@/features/svg";
 import { getAsset } from "@/utils/file";
 import { getParsingErrorMessage } from "@/utils/schema";
 
@@ -74,7 +71,7 @@ class Court {
     assert(canRead, `Cannot find ${file.name} asset`);
 
     const fileContent = await file.text();
-    const svg = Svg.parse(setCourtColor(fileContent));
+    const svg = setCourtColor(fileContent);
 
     const result = schema.svg.safeParse(svg);
 

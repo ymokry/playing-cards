@@ -1,9 +1,6 @@
 import assert from "node:assert";
 import { Palette } from "@/data/constants";
-import Svg, {
-  constants as svgConstants,
-  type UseAttributes,
-} from "@/features/svg";
+import { constants as svgConstants, type UseAttributes } from "@/features/svg";
 import { getAsset } from "@/utils/file";
 import { getParsingErrorMessage } from "@/utils/schema";
 
@@ -68,7 +65,7 @@ class Rank {
     assert(canRead, `Cannot find ${file.name} asset`);
 
     const fileContent = await file.text();
-    const svg = Svg.parse(removeDefaultRankStroke(fileContent));
+    const svg = removeDefaultRankStroke(fileContent);
 
     const result = schema.svg.safeParse(svg);
 
