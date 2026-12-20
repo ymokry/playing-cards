@@ -21,7 +21,15 @@ test("Svg.parse rejects unknown elements", () => {
 });
 
 test("Svg.parse rejects malformed numeric attributes", () => {
-  for (const value of ["", "12px", "+12", "1e2", "1.", "--1"]) {
+  for (const value of [
+    "",
+    "12px",
+    "+12",
+    "1e2",
+    "1.",
+    "--1",
+    "9".repeat(400),
+  ]) {
     expect(() =>
       Svg.parse(validSvg.replace('width="36"', `width="${value}"`))
     ).toThrow();

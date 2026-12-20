@@ -19,7 +19,8 @@ const paletteValueSchema = z.enum([
 const numericStringSchema = z
   .string()
   .regex(/^-?(?:\d+(?:\.\d+)?|\.\d+)$/)
-  .transform(Number);
+  .transform(Number)
+  .refine(Number.isFinite);
 const numericValueSchema = z.union([z.number(), numericStringSchema]);
 const pxValueSchema = numericValueSchema.refine((value) => value >= 0);
 const coordinateValueSchema = numericValueSchema;
