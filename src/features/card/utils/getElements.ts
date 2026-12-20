@@ -33,20 +33,24 @@ const getElements = (
   elements.forEach((item) => {
     switch (item.type) {
       case resourceConstants.ResourceTypes.COURT: {
+        const { type: _type, ...attributes } = item;
+
         accumulateElements(
           content,
           svgConstants.ElementNames.USE,
-          Court.use(`${options.suit}_${options.rank}` as CourtCard, item)
+          Court.use(`${options.suit}_${options.rank}` as CourtCard, attributes)
         );
 
         break;
       }
       case resourceConstants.ResourceTypes.RANK: {
+        const { type: _type, ...attributes } = item;
+
         accumulateElements(
           content,
           svgConstants.ElementNames.USE,
           Rank.use(options.rank, {
-            ...item,
+            ...attributes,
             [svgConstants.AttributeNames.STROKE]: Suit.getColorBySuit(
               options.suit
             ),
@@ -56,19 +60,23 @@ const getElements = (
         break;
       }
       case resourceConstants.ResourceTypes.RECT: {
+        const { type: _type, ...attributes } = item;
+
         accumulateElements(
           content,
           svgConstants.ElementNames.USE,
-          Rect.use(rectConstants.RectTypes.INNER, item)
+          Rect.use(rectConstants.RectTypes.INNER, attributes)
         );
 
         break;
       }
       case resourceConstants.ResourceTypes.SUIT: {
+        const { type: _type, ...attributes } = item;
+
         accumulateElements(
           content,
           svgConstants.ElementNames.USE,
-          Suit.use(options.suit, item)
+          Suit.use(options.suit, attributes)
         );
 
         break;

@@ -10,40 +10,41 @@ const courtPathMinimalAttributesSchema = pathAttributesSchema.pick({
 
 const courtPathAttributesSchema = z.union([
   courtPathMinimalAttributesSchema
-    .merge(
+    .extend(
       pathAttributesSchema
         .pick({ [constants.AttributeNames.FILL]: true })
-        .required()
+        .required().shape
     )
-    .merge(
+    .extend(
       pathAttributesSchema.pick({ [constants.AttributeNames.FILL_RULE]: true })
+        .shape
     ),
   courtPathMinimalAttributesSchema
-    .merge(
+    .extend(
       pathAttributesSchema
         .pick({
           [constants.AttributeNames.STROKE]: true,
           [constants.AttributeNames.STROKE_LINECAP]: true,
           [constants.AttributeNames.STROKE_LINEJOIN]: true,
         })
-        .required()
+        .required().shape
     )
-    .merge(
+    .extend(
       pathAttributesSchema.pick({
         [constants.AttributeNames.STROKE_WIDTH]: true,
-      })
+      }).shape
     ),
 ]);
 
 const courtPathSchema = z
-  .object({
+  .strictObject({
     [constants.attributesGroupName]: courtPathAttributesSchema,
   })
   .array()
   .nonempty();
 
-const courtSvgSchema = z.object({
-  [constants.ElementNames.SVG]: z.object({
+const courtSvgSchema = z.strictObject({
+  [constants.ElementNames.SVG]: z.strictObject({
     [constants.attributesGroupName]: schema.elements[
       constants.ElementNames.SVG
     ].attributes
@@ -60,7 +61,7 @@ const courtSvgSchema = z.object({
 export type CourtSVG = z.infer<typeof courtSvgSchema>;
 
 const courtSymbolSchema = z
-  .object({
+  .strictObject({
     [constants.attributesGroupName]: schema.elements[
       constants.ElementNames.SYMBOL
     ].attributes
@@ -73,10 +74,10 @@ const courtSymbolSchema = z
       .required(),
     [constants.ElementNames.PATH]: courtPathSchema,
   })
-  .merge(schema.elements[constants.ElementNames.USE].element);
+  .extend(schema.elements[constants.ElementNames.USE].element.shape);
 export type CourtSymbol = z.infer<typeof courtSymbolSchema>;
 
-const courtUseSchema = z.object({
+const courtUseSchema = z.strictObject({
   [constants.attributesGroupName]: schema.elements[
     constants.ElementNames.USE
   ].attributes

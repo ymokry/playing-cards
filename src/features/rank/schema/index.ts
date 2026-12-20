@@ -12,8 +12,8 @@ const rankPathAttributesSchema = pathAttributesSchema
   })
   .required();
 
-const rankSvgSchema = z.object({
-  [constants.ElementNames.SVG]: z.object({
+const rankSvgSchema = z.strictObject({
+  [constants.ElementNames.SVG]: z.strictObject({
     [constants.attributesGroupName]: schema.elements[
       constants.ElementNames.SVG
     ].attributes
@@ -23,14 +23,14 @@ const rankSvgSchema = z.object({
         [constants.AttributeNames.VIEW_BOX]: true,
       })
       .required(),
-    [constants.ElementNames.PATH]: z.object({
+    [constants.ElementNames.PATH]: z.strictObject({
       [constants.attributesGroupName]: rankPathAttributesSchema,
     }),
   }),
 });
 export type RankSVG = z.infer<typeof rankSvgSchema>;
 
-const rankSymbolSchema = z.object({
+const rankSymbolSchema = z.strictObject({
   [constants.attributesGroupName]: schema.elements[
     constants.ElementNames.SYMBOL
   ].attributes
@@ -41,13 +41,13 @@ const rankSymbolSchema = z.object({
       [constants.AttributeNames.PRESERVE_ASPECT_RATIO]: true,
     })
     .required(),
-  [constants.ElementNames.PATH]: z.object({
+  [constants.ElementNames.PATH]: z.strictObject({
     [constants.attributesGroupName]: rankPathAttributesSchema,
   }),
 });
 export type RankSymbol = z.infer<typeof rankSymbolSchema>;
 
-const rankUseSchema = z.object({
+const rankUseSchema = z.strictObject({
   [constants.attributesGroupName]: schema.elements[
     constants.ElementNames.USE
   ].attributes

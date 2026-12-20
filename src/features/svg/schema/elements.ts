@@ -7,7 +7,7 @@ import {
 } from "@/features/svg/data/constants";
 import Attributes from "@/features/svg/schema/attributes";
 
-const useAttributesSchema = z.object({
+const useAttributesSchema = z.strictObject({
   [AttributeNames.XLINK_HREF]: Attributes[AttributeNames.XLINK_HREF],
   [AttributeNames.FILL]: Attributes[AttributeNames.FILL].optional(),
   [AttributeNames.STROKE]: Attributes[AttributeNames.STROKE].optional(),
@@ -18,18 +18,18 @@ const useAttributesSchema = z.object({
   [AttributeNames.TRANSFORM]: Attributes[AttributeNames.TRANSFORM].optional(),
 });
 
-const useContentSchema = z.object({
+const useContentSchema = z.strictObject({
   [attributesGroupName]: useAttributesSchema,
 });
 
-const useElementSchema = z.object({
+const useElementSchema = z.strictObject({
   [ElementNames.USE]: z.union([
     useContentSchema,
     useContentSchema.array().nonempty(),
   ]),
 });
 
-const rectAttributesSchema = z.object({
+const rectAttributesSchema = z.strictObject({
   [AttributeNames.ID]: Attributes[AttributeNames.ID].optional(),
   [AttributeNames.WIDTH]: Attributes[AttributeNames.WIDTH],
   [AttributeNames.HEIGHT]: Attributes[AttributeNames.HEIGHT],
@@ -41,31 +41,31 @@ const rectAttributesSchema = z.object({
   [AttributeNames.STROKE]: Attributes[AttributeNames.STROKE].optional(),
 });
 
-const rectContentSchema = z.object({
+const rectContentSchema = z.strictObject({
   [attributesGroupName]: rectAttributesSchema,
 });
 
-const rectWithIDContentSchema = z.object({
+const rectWithIDContentSchema = z.strictObject({
   [attributesGroupName]: rectAttributesSchema.extend({
     [AttributeNames.ID]: Attributes[AttributeNames.ID],
   }),
 });
 
-const rectElementSchema = z.object({
+const rectElementSchema = z.strictObject({
   [ElementNames.RECT]: z.union([
     rectContentSchema,
     rectContentSchema.array().nonempty(),
   ]),
 });
 
-const rectWithIDElementSchema = z.object({
+const rectWithIDElementSchema = z.strictObject({
   [ElementNames.RECT]: z.union([
     rectWithIDContentSchema,
     rectWithIDContentSchema.array().nonempty(),
   ]),
 });
 
-const pathAttributesSchema = z.object({
+const pathAttributesSchema = z.strictObject({
   [AttributeNames.D]: Attributes[AttributeNames.D],
   [AttributeNames.FILL]: Attributes[AttributeNames.FILL].optional(),
   [AttributeNames.FILL_RULE]: Attributes[AttributeNames.FILL_RULE].optional(),
@@ -78,38 +78,38 @@ const pathAttributesSchema = z.object({
     Attributes[AttributeNames.STROKE_LINEJOIN].optional(),
 });
 
-const pathContentSchema = z.object({
+const pathContentSchema = z.strictObject({
   [attributesGroupName]: pathAttributesSchema,
 });
 
-const pathElementSchema = z.object({
+const pathElementSchema = z.strictObject({
   [ElementNames.PATH]: z.union([
     pathContentSchema,
     pathContentSchema.array().nonempty(),
   ]),
 });
 
-const gAttributesSchema = z.object({
+const gAttributesSchema = z.strictObject({
   [AttributeNames.ID]: Attributes[AttributeNames.ID],
   [AttributeNames.TRANSFORM]: Attributes[AttributeNames.TRANSFORM].optional(),
 });
 
 const gContentSchema = z
-  .object({
+  .strictObject({
     [attributesGroupName]: gAttributesSchema,
   })
-  .merge(useElementSchema.partial())
-  .merge(rectElementSchema.partial())
-  .merge(pathElementSchema.partial());
+  .extend(useElementSchema.partial().shape)
+  .extend(rectElementSchema.partial().shape)
+  .extend(pathElementSchema.partial().shape);
 
-const gElementSchema = z.object({
+const gElementSchema = z.strictObject({
   [ElementNames.G]: z.union([
     gContentSchema,
     gContentSchema.array().nonempty(),
   ]),
 });
 
-const symbolAttributesSchema = z.object({
+const symbolAttributesSchema = z.strictObject({
   [AttributeNames.ID]: Attributes[AttributeNames.ID],
   [AttributeNames.VIEW_BOX]: Attributes[AttributeNames.VIEW_BOX].optional(),
   [AttributeNames.WIDTH]: Attributes[AttributeNames.WIDTH].optional(),
@@ -126,33 +126,33 @@ const symbolDimensionlessAttributesSchema = symbolAttributesSchema.omit({
 });
 
 const symbolContentSchema = z
-  .object({
+  .strictObject({
     [attributesGroupName]: z.union([
-      symbolDimensionlessAttributesSchema.merge(
+      symbolDimensionlessAttributesSchema.extend(
         symbolAttributesSchema
           .pick({ [AttributeNames.VIEW_BOX]: true })
-          .required()
+          .required().shape
       ),
-      symbolDimensionlessAttributesSchema.merge(
+      symbolDimensionlessAttributesSchema.extend(
         symbolAttributesSchema
           .pick({ [AttributeNames.WIDTH]: true, [AttributeNames.HEIGHT]: true })
-          .required()
+          .required().shape
       ),
     ]),
   })
-  .merge(useElementSchema.partial())
-  .merge(rectElementSchema.partial())
-  .merge(pathElementSchema.partial())
-  .merge(gElementSchema.partial());
+  .extend(useElementSchema.partial().shape)
+  .extend(rectElementSchema.partial().shape)
+  .extend(pathElementSchema.partial().shape)
+  .extend(gElementSchema.partial().shape);
 
-const symbolElementSchema = z.object({
+const symbolElementSchema = z.strictObject({
   [ElementNames.SYMBOL]: z.union([
     symbolContentSchema,
     symbolContentSchema.array().nonempty(),
   ]),
 });
 
-const patternAttributesSchema = z.object({
+const patternAttributesSchema = z.strictObject({
   [AttributeNames.ID]: Attributes[AttributeNames.ID],
   [AttributeNames.WIDTH]: Attributes[AttributeNames.WIDTH],
   [AttributeNames.HEIGHT]: Attributes[AttributeNames.HEIGHT],
@@ -160,12 +160,12 @@ const patternAttributesSchema = z.object({
 });
 
 const patternContentSchema = z
-  .object({
+  .strictObject({
     [attributesGroupName]: patternAttributesSchema,
   })
-  .merge(pathElementSchema.partial());
+  .extend(pathElementSchema.partial().shape);
 
-const patternElementSchema = z.object({
+const patternElementSchema = z.strictObject({
   [ElementNames.PATTERN]: z.union([
     patternContentSchema,
     patternContentSchema.array().nonempty(),
@@ -173,15 +173,15 @@ const patternElementSchema = z.object({
 });
 
 const defsContentSchema = symbolElementSchema
-  .merge(rectWithIDElementSchema)
-  .merge(patternElementSchema)
+  .extend(rectWithIDElementSchema.shape)
+  .extend(patternElementSchema.shape)
   .partial();
 
-const defsElementSchema = z.object({
+const defsElementSchema = z.strictObject({
   [ElementNames.DEFS]: defsContentSchema,
 });
 
-const svgAttributesSchema = z.object({
+const svgAttributesSchema = z.strictObject({
   [AttributeNames.XMLNS]: Attributes[AttributeNames.XMLNS],
   [AttributeNames.VIEW_BOX]: Attributes[AttributeNames.VIEW_BOX].optional(),
   [AttributeNames.WIDTH]: Attributes[AttributeNames.WIDTH].optional(),
@@ -198,25 +198,26 @@ const svgDimensionlessAttributesSchema = svgAttributesSchema.omit({
 });
 
 const svgContentSchema = z
-  .object({
+  .strictObject({
     [attributesGroupName]: z.union([
-      svgDimensionlessAttributesSchema.merge(
+      svgDimensionlessAttributesSchema.extend(
         svgAttributesSchema.pick({ [AttributeNames.VIEW_BOX]: true }).required()
+          .shape
       ),
-      svgDimensionlessAttributesSchema.merge(
+      svgDimensionlessAttributesSchema.extend(
         svgAttributesSchema
           .pick({ [AttributeNames.WIDTH]: true, [AttributeNames.HEIGHT]: true })
-          .required()
+          .required().shape
       ),
     ]),
   })
-  .merge(useElementSchema.partial())
-  .merge(rectElementSchema.partial())
-  .merge(pathElementSchema.partial())
-  .merge(gElementSchema.partial())
-  .merge(defsElementSchema.partial());
+  .extend(useElementSchema.partial().shape)
+  .extend(rectElementSchema.partial().shape)
+  .extend(pathElementSchema.partial().shape)
+  .extend(gElementSchema.partial().shape)
+  .extend(defsElementSchema.partial().shape);
 
-const svgElementSchema = z.object({
+const svgElementSchema = z.strictObject({
   [ElementNames.SVG]: svgContentSchema,
 });
 

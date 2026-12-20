@@ -8,8 +8,8 @@ const suitPathBaseAttributesSchema = pathAttributesSchema.pick({
   [constants.AttributeNames.D]: true,
 });
 
-const suitSvgSchema = z.object({
-  [constants.ElementNames.SVG]: z.object({
+const suitSvgSchema = z.strictObject({
+  [constants.ElementNames.SVG]: z.strictObject({
     [constants.attributesGroupName]: schema.elements[
       constants.ElementNames.SVG
     ].attributes
@@ -18,14 +18,14 @@ const suitSvgSchema = z.object({
         [constants.AttributeNames.VIEW_BOX]: true,
       })
       .required(),
-    [constants.ElementNames.PATH]: z.object({
+    [constants.ElementNames.PATH]: z.strictObject({
       [constants.attributesGroupName]: suitPathBaseAttributesSchema,
     }),
   }),
 });
 export type SuitSVG = z.infer<typeof suitSvgSchema>;
 
-const suitSymbolSchema = z.object({
+const suitSymbolSchema = z.strictObject({
   [constants.attributesGroupName]: schema.elements[
     constants.ElementNames.SYMBOL
   ].attributes
@@ -34,11 +34,11 @@ const suitSymbolSchema = z.object({
       [constants.AttributeNames.VIEW_BOX]: true,
     })
     .required(),
-  [constants.ElementNames.PATH]: z.object({
-    [constants.attributesGroupName]: suitPathBaseAttributesSchema.merge(
+  [constants.ElementNames.PATH]: z.strictObject({
+    [constants.attributesGroupName]: suitPathBaseAttributesSchema.extend(
       pathAttributesSchema
         .pick({ [constants.AttributeNames.FILL]: true })
-        .required()
+        .required().shape
     ),
   }),
 });
@@ -47,7 +47,7 @@ export type SuitSymbol = z.infer<typeof suitSymbolSchema>;
 const useAttributesSchema =
   schema.elements[constants.ElementNames.USE].attributes;
 
-const suitUseSchema = z.object({
+const suitUseSchema = z.strictObject({
   [constants.attributesGroupName]: useAttributesSchema
     .pick({
       [constants.AttributeNames.XLINK_HREF]: true,
@@ -57,8 +57,9 @@ const suitUseSchema = z.object({
       [constants.AttributeNames.Y]: true,
     })
     .required()
-    .merge(
+    .extend(
       useAttributesSchema.pick({ [constants.AttributeNames.TRANSFORM]: true })
+        .shape
     ),
 });
 export type SuitUse = z.infer<typeof suitUseSchema>;

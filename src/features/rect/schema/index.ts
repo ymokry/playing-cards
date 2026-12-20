@@ -4,7 +4,7 @@ import { schema, constants } from "@/features/svg";
 const rectAttributesSchema =
   schema.elements[constants.ElementNames.RECT].attributes;
 
-const rectSchema = z.object({
+const rectSchema = z.strictObject({
   [constants.attributesGroupName]: rectAttributesSchema
     .pick({
       [constants.AttributeNames.ID]: true,
@@ -12,18 +12,18 @@ const rectSchema = z.object({
       [constants.AttributeNames.HEIGHT]: true,
     })
     .required()
-    .merge(
+    .extend(
       rectAttributesSchema.pick({
         [constants.AttributeNames.FILL]: true,
         [constants.AttributeNames.STROKE]: true,
         [constants.AttributeNames.RX]: true,
         [constants.AttributeNames.RY]: true,
-      })
+      }).shape
     ),
 });
 export type RectDef = z.infer<typeof rectSchema>;
 
-const rectUseSchema = z.object({
+const rectUseSchema = z.strictObject({
   [constants.attributesGroupName]: schema.elements[
     constants.ElementNames.USE
   ].attributes.pick({

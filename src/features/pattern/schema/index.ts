@@ -9,8 +9,8 @@ const patternPathAttributesSchema = pathAttributesSchema.pick({
   [constants.AttributeNames.FILL_RULE]: true,
 });
 
-const patternSvgSchema = z.object({
-  [constants.ElementNames.SVG]: z.object({
+const patternSvgSchema = z.strictObject({
+  [constants.ElementNames.SVG]: z.strictObject({
     [constants.attributesGroupName]: schema.elements[
       constants.ElementNames.SVG
     ].attributes
@@ -20,17 +20,17 @@ const patternSvgSchema = z.object({
         [constants.AttributeNames.WIDTH]: true,
       })
       .required(),
-    [constants.ElementNames.PATH]: z.object({
+    [constants.ElementNames.PATH]: z.strictObject({
       [constants.attributesGroupName]: patternPathAttributesSchema,
     }),
   }),
 });
 export type PatternSVG = z.infer<typeof patternSvgSchema>;
 
-const patternSchema = z.object({
+const patternSchema = z.strictObject({
   [constants.attributesGroupName]:
     schema.elements[constants.ElementNames.PATTERN].attributes,
-  [constants.ElementNames.PATH]: z.object({
+  [constants.ElementNames.PATH]: z.strictObject({
     [constants.attributesGroupName]: patternPathAttributesSchema.extend({
       [constants.AttributeNames.FILL]:
         schema.attributes[constants.AttributeNames.FILL],
@@ -39,7 +39,7 @@ const patternSchema = z.object({
 });
 export type PatternDef = z.infer<typeof patternSchema>;
 
-const patternRectSchema = z.object({
+const patternRectSchema = z.strictObject({
   [constants.attributesGroupName]: schema.elements[
     constants.ElementNames.RECT
   ].attributes
@@ -51,11 +51,11 @@ const patternRectSchema = z.object({
       [constants.AttributeNames.FILL]: true,
     })
     .required()
-    .merge(
+    .extend(
       schema.elements[constants.ElementNames.RECT].attributes.pick({
         [constants.AttributeNames.RX]: true,
         [constants.AttributeNames.RY]: true,
-      })
+      }).shape
     ),
 });
 export type PatternRect = z.infer<typeof patternRectSchema>;
