@@ -1,5 +1,6 @@
+import { mkdir, rm } from "node:fs/promises";
 import path from "node:path";
-import { $, type BunFile } from "bun";
+import { type BunFile } from "bun";
 import { type RankType } from "@/features/rank";
 import { type SuitType } from "@/features/suit";
 import { type CourtCard } from "@/features/court";
@@ -42,9 +43,8 @@ export const getAsset = (options: GetAssetOptions): BunFile => {
 };
 
 export const prepareDist = async () => {
-  await $`rm -rf ${paths.dist}`;
-
-  return $`mkdir ${paths.dist}`;
+  await rm(paths.dist, { recursive: true, force: true });
+  await mkdir(paths.dist, { recursive: true });
 };
 
 export const saveCard = (
