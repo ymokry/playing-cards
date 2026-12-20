@@ -17,6 +17,7 @@ jobs:
         run: |
           bun install
           bun run typecheck
+          bun run test
           bun run build
       - name: Move assets to Dist branch
         env:

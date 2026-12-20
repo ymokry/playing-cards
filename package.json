@@ -6,6 +6,7 @@
     "build": "bun run src/index.ts",
     "postbuild": "svgo dist",
     "prepare": "husky",
+    "test": "bun test",
     "typecheck": "bun check"
   },
   "lint-staged": {
