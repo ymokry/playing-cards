@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { schema, constants } from "@/features/svg";
+import { schema, constants, type UseAttributes } from "@/features/svg";
 
 const pathAttributesSchema =
   schema.elements[constants.ElementNames.PATH].attributes;
@@ -25,47 +25,39 @@ const suitSvgSchema = z.strictObject({
 });
 export type SuitSVG = z.infer<typeof suitSvgSchema>;
 
-const suitSymbolSchema = z.strictObject({
-  [constants.attributesGroupName]: schema.elements[
-    constants.ElementNames.SYMBOL
-  ].attributes
-    .pick({
-      [constants.AttributeNames.ID]: true,
-      [constants.AttributeNames.VIEW_BOX]: true,
-    })
-    .required(),
-  [constants.ElementNames.PATH]: z.strictObject({
-    [constants.attributesGroupName]: suitPathBaseAttributesSchema.extend(
-      pathAttributesSchema
-        .pick({ [constants.AttributeNames.FILL]: true })
-        .required().shape
-    ),
-  }),
-});
-export type SuitSymbol = z.infer<typeof suitSymbolSchema>;
+type SymbolAttributes = z.infer<typeof schema.elements.symbol.attributes>;
+type PathAttributes = z.infer<typeof schema.elements.path.attributes>;
 
-const useAttributesSchema =
-  schema.elements[constants.ElementNames.USE].attributes;
-
-const suitUseSchema = z.strictObject({
-  [constants.attributesGroupName]: useAttributesSchema
-    .pick({
-      [constants.AttributeNames.XLINK_HREF]: true,
-      [constants.AttributeNames.WIDTH]: true,
-      [constants.AttributeNames.HEIGHT]: true,
-      [constants.AttributeNames.X]: true,
-      [constants.AttributeNames.Y]: true,
-    })
-    .required()
-    .extend(
-      useAttributesSchema.pick({ [constants.AttributeNames.TRANSFORM]: true })
-        .shape
-    ),
-});
-export type SuitUse = z.infer<typeof suitUseSchema>;
-
-export default {
-  svg: suitSvgSchema,
-  symbol: suitSymbolSchema,
-  use: suitUseSchema,
+export type SuitSymbol = {
+  [constants.attributesGroupName]: Required<
+    Pick<
+      SymbolAttributes,
+      | typeof constants.AttributeNames.ID
+      | typeof constants.AttributeNames.VIEW_BOX
+    >
+  >;
+  [constants.ElementNames.PATH]: {
+    [constants.attributesGroupName]: Required<
+      Pick<
+        PathAttributes,
+        typeof constants.AttributeNames.D | typeof constants.AttributeNames.FILL
+      >
+    >;
+  };
 };
+
+export type SuitUse = {
+  [constants.attributesGroupName]: Required<
+    Pick<
+      UseAttributes,
+      | typeof constants.AttributeNames.XLINK_HREF
+      | typeof constants.AttributeNames.WIDTH
+      | typeof constants.AttributeNames.HEIGHT
+      | typeof constants.AttributeNames.X
+      | typeof constants.AttributeNames.Y
+    >
+  > &
+    Pick<UseAttributes, typeof constants.AttributeNames.TRANSFORM>;
+};
+
+export default { svg: suitSvgSchema };

@@ -74,6 +74,6 @@ class Rect {
 
 export * as constants from "@/features/rect/data/constants";
 export * from "@/features/rect/types";
-export { default as schema, type RectDef } from "@/features/rect/schema";
+export type { RectDef } from "@/features/rect/schema";
 
 export default Rect;

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { schema, constants } from "@/features/svg";
+import { schema, constants, type RectAttributes } from "@/features/svg";
 
 const pathAttributesSchema =
   schema.elements[constants.ElementNames.PATH].attributes;
@@ -27,41 +27,37 @@ const patternSvgSchema = z.strictObject({
 });
 export type PatternSVG = z.infer<typeof patternSvgSchema>;
 
-const patternSchema = z.strictObject({
-  [constants.attributesGroupName]:
-    schema.elements[constants.ElementNames.PATTERN].attributes,
-  [constants.ElementNames.PATH]: z.strictObject({
-    [constants.attributesGroupName]: patternPathAttributesSchema.extend({
-      [constants.AttributeNames.FILL]:
-        schema.attributes[constants.AttributeNames.FILL],
-    }),
-  }),
-});
-export type PatternDef = z.infer<typeof patternSchema>;
+type PatternAttributes = z.infer<typeof schema.elements.pattern.attributes>;
+type PathAttributes = z.infer<typeof schema.elements.path.attributes>;
 
-const patternRectSchema = z.strictObject({
-  [constants.attributesGroupName]: schema.elements[
-    constants.ElementNames.RECT
-  ].attributes
-    .pick({
-      [constants.AttributeNames.WIDTH]: true,
-      [constants.AttributeNames.HEIGHT]: true,
-      [constants.AttributeNames.X]: true,
-      [constants.AttributeNames.Y]: true,
-      [constants.AttributeNames.FILL]: true,
-    })
-    .required()
-    .extend(
-      schema.elements[constants.ElementNames.RECT].attributes.pick({
-        [constants.AttributeNames.RX]: true,
-        [constants.AttributeNames.RY]: true,
-      }).shape
-    ),
-});
-export type PatternRect = z.infer<typeof patternRectSchema>;
-
-export default {
-  svg: patternSvgSchema,
-  pattern: patternSchema,
-  rect: patternRectSchema,
+export type PatternDef = {
+  [constants.attributesGroupName]: PatternAttributes;
+  [constants.ElementNames.PATH]: {
+    [constants.attributesGroupName]: Required<
+      Pick<
+        PathAttributes,
+        typeof constants.AttributeNames.D | typeof constants.AttributeNames.FILL
+      >
+    > &
+      Pick<PathAttributes, typeof constants.AttributeNames.FILL_RULE>;
+  };
 };
+
+export type PatternRect = {
+  [constants.attributesGroupName]: Required<
+    Pick<
+      RectAttributes,
+      | typeof constants.AttributeNames.WIDTH
+      | typeof constants.AttributeNames.HEIGHT
+      | typeof constants.AttributeNames.X
+      | typeof constants.AttributeNames.Y
+      | typeof constants.AttributeNames.FILL
+    >
+  > &
+    Pick<
+      RectAttributes,
+      typeof constants.AttributeNames.RX | typeof constants.AttributeNames.RY
+    >;
+};
+
+export default { svg: patternSvgSchema };

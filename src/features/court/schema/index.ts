@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { schema, constants } from "@/features/svg";
+import {
+  schema,
+  constants,
+  type UseAttributes,
+  type UseContent,
+} from "@/features/svg";
 
 const pathAttributesSchema =
   schema.elements[constants.ElementNames.PATH].attributes;
@@ -60,38 +65,36 @@ const courtSvgSchema = z.strictObject({
 });
 export type CourtSVG = z.infer<typeof courtSvgSchema>;
 
-const courtSymbolSchema = z
-  .strictObject({
-    [constants.attributesGroupName]: schema.elements[
-      constants.ElementNames.SYMBOL
-    ].attributes
-      .pick({
-        [constants.AttributeNames.ID]: true,
-        [constants.AttributeNames.FILL]: true,
-        [constants.AttributeNames.WIDTH]: true,
-        [constants.AttributeNames.HEIGHT]: true,
-      })
-      .required(),
-    [constants.ElementNames.PATH]: courtPathSchema,
-  })
-  .extend(schema.elements[constants.ElementNames.USE].element.shape);
-export type CourtSymbol = z.infer<typeof courtSymbolSchema>;
+type SymbolAttributes = z.infer<typeof schema.elements.symbol.attributes>;
+type PathAttributes = z.infer<typeof schema.elements.path.attributes>;
 
-const courtUseSchema = z.strictObject({
-  [constants.attributesGroupName]: schema.elements[
-    constants.ElementNames.USE
-  ].attributes
-    .pick({
-      [constants.AttributeNames.XLINK_HREF]: true,
-      [constants.AttributeNames.X]: true,
-      [constants.AttributeNames.Y]: true,
-    })
-    .required(),
-});
-export type CourtUse = z.infer<typeof courtUseSchema>;
-
-export default {
-  svg: courtSvgSchema,
-  symbol: courtSymbolSchema,
-  use: courtUseSchema,
+type CourtPath = {
+  [constants.attributesGroupName]: PathAttributes;
 };
+
+export type CourtSymbol = {
+  [constants.attributesGroupName]: Required<
+    Pick<
+      SymbolAttributes,
+      | typeof constants.AttributeNames.ID
+      | typeof constants.AttributeNames.FILL
+      | typeof constants.AttributeNames.WIDTH
+      | typeof constants.AttributeNames.HEIGHT
+    >
+  >;
+  [constants.ElementNames.PATH]: CourtPath[];
+  [constants.ElementNames.USE]?: UseContent | UseContent[];
+};
+
+export type CourtUse = {
+  [constants.attributesGroupName]: Required<
+    Pick<
+      UseAttributes,
+      | typeof constants.AttributeNames.XLINK_HREF
+      | typeof constants.AttributeNames.X
+      | typeof constants.AttributeNames.Y
+    >
+  >;
+};
+
+export default { svg: courtSvgSchema };

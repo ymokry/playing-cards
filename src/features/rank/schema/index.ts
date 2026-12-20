@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { schema, constants } from "@/features/svg";
+import { schema, constants, type UseAttributes } from "@/features/svg";
 
 const pathAttributesSchema =
   schema.elements[constants.ElementNames.PATH].attributes;
@@ -30,41 +30,43 @@ const rankSvgSchema = z.strictObject({
 });
 export type RankSVG = z.infer<typeof rankSvgSchema>;
 
-const rankSymbolSchema = z.strictObject({
-  [constants.attributesGroupName]: schema.elements[
-    constants.ElementNames.SYMBOL
-  ].attributes
-    .pick({
-      [constants.AttributeNames.ID]: true,
-      [constants.AttributeNames.VIEW_BOX]: true,
-      [constants.AttributeNames.FILL]: true,
-      [constants.AttributeNames.PRESERVE_ASPECT_RATIO]: true,
-    })
-    .required(),
-  [constants.ElementNames.PATH]: z.strictObject({
-    [constants.attributesGroupName]: rankPathAttributesSchema,
-  }),
-});
-export type RankSymbol = z.infer<typeof rankSymbolSchema>;
+type SymbolAttributes = z.infer<typeof schema.elements.symbol.attributes>;
+type PathAttributes = z.infer<typeof schema.elements.path.attributes>;
 
-const rankUseSchema = z.strictObject({
-  [constants.attributesGroupName]: schema.elements[
-    constants.ElementNames.USE
-  ].attributes
-    .pick({
-      [constants.AttributeNames.XLINK_HREF]: true,
-      [constants.AttributeNames.WIDTH]: true,
-      [constants.AttributeNames.HEIGHT]: true,
-      [constants.AttributeNames.X]: true,
-      [constants.AttributeNames.Y]: true,
-      [constants.AttributeNames.STROKE]: true,
-    })
-    .required(),
-});
-export type RankUse = z.infer<typeof rankUseSchema>;
-
-export default {
-  svg: rankSvgSchema,
-  symbol: rankSymbolSchema,
-  use: rankUseSchema,
+export type RankSymbol = {
+  [constants.attributesGroupName]: Required<
+    Pick<
+      SymbolAttributes,
+      | typeof constants.AttributeNames.ID
+      | typeof constants.AttributeNames.VIEW_BOX
+      | typeof constants.AttributeNames.FILL
+      | typeof constants.AttributeNames.PRESERVE_ASPECT_RATIO
+    >
+  >;
+  [constants.ElementNames.PATH]: {
+    [constants.attributesGroupName]: Required<
+      Pick<
+        PathAttributes,
+        | typeof constants.AttributeNames.D
+        | typeof constants.AttributeNames.STROKE_LINECAP
+        | typeof constants.AttributeNames.STROKE_WIDTH
+      >
+    >;
+  };
 };
+
+export type RankUse = {
+  [constants.attributesGroupName]: Required<
+    Pick<
+      UseAttributes,
+      | typeof constants.AttributeNames.XLINK_HREF
+      | typeof constants.AttributeNames.WIDTH
+      | typeof constants.AttributeNames.HEIGHT
+      | typeof constants.AttributeNames.X
+      | typeof constants.AttributeNames.Y
+      | typeof constants.AttributeNames.STROKE
+    >
+  >;
+};
+
+export default { svg: rankSvgSchema };
