@@ -4,6 +4,7 @@ import { constants as suitConstants } from "@/features/suit";
 import { constants as svgConstants, type UseAttributes } from "@/features/svg";
 import { getAsset } from "@/utils/file";
 import { getParsingErrorMessage } from "@/utils/schema";
+import loadAsset from "@/features/resources/utils/loadAsset";
 
 import { CourtIDs, CourtRanks } from "@/features/court/data/constants";
 import schema, {
@@ -66,18 +67,8 @@ class Court {
     assert(!this.resource, "Should only be prepared once");
 
     const file = getAsset({ type: "court", court: this.type });
-    const canRead = await file.exists();
 
-    assert(canRead, `Cannot find ${file.name} asset`);
-
-    const fileContent = await file.text();
-    const svg = setCourtColor(fileContent);
-
-    const result = schema.svg.safeParse(svg);
-
-    assert(result.success, getParsingErrorMessage(result.error));
-
-    this.resource = result.data;
+    this.resource = await loadAsset(file, schema.svg, setCourtColor);
   }
 
   get symbol(): CourtSymbol {

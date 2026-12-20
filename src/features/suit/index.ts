@@ -1,11 +1,9 @@
 import assert from "node:assert";
 import { Palette, type Color } from "@/data/constants";
-import Svg, {
-  constants as svgConstants,
-  type UseAttributes,
-} from "@/features/svg";
+import { constants as svgConstants, type UseAttributes } from "@/features/svg";
 import { getAsset } from "@/utils/file";
 import { getParsingErrorMessage } from "@/utils/schema";
+import loadAsset from "@/features/resources/utils/loadAsset";
 
 import { SuitIDs, SuitTypes } from "@/features/suit/data/constants";
 import schema, {
@@ -72,18 +70,8 @@ class Suit {
     assert(!this.resource, "Should only be prepared once");
 
     const file = getAsset({ type: "suit", suit: this.type });
-    const canRead = await file.exists();
 
-    assert(canRead, `Cannot find ${file.name} asset`);
-
-    const fileContent = await file.text();
-    const svg = Svg.parse(fileContent);
-
-    const result = schema.svg.safeParse(svg);
-
-    assert(result.success, getParsingErrorMessage(result.error));
-
-    this.resource = result.data;
+    this.resource = await loadAsset(file, schema.svg);
   }
 
   get symbol(): SuitSymbol {
