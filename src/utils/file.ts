@@ -42,7 +42,7 @@ export const getAsset = (options: GetAssetOptions): BunFile => {
   return Bun.file(assetPath, { type: "image/svg+xml" });
 };
 
-export const prepareDist = async () => {
+export const prepareDist = async (): Promise<void> => {
   await rm(paths.dist, { recursive: true, force: true });
   await mkdir(paths.dist, { recursive: true });
 };

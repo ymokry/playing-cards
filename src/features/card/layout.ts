@@ -7,8 +7,8 @@ import {
 } from "@/features/rank";
 import { type CourtRank, type CourtUseOptions } from "@/features/court";
 import { type RectUseOptions } from "@/features/rect";
-import { constants as resourceConstants } from "@/features/resources";
-import { constants as svgConstants } from "@/features/svg";
+import type { constants as resourceConstants } from "@/features/resources";
+import type { constants as svgConstants } from "@/features/svg";
 
 export type LayoutElement =
   | ({ type: typeof resourceConstants.ResourceTypes.COURT } & CourtUseOptions)

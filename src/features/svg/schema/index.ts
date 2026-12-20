@@ -1,4 +1,4 @@
-import { z } from "zod";
+import type { z } from "zod";
 
 import attributes from "@/features/svg/schema/attributes";
 import elements from "@/features/svg/schema/elements";

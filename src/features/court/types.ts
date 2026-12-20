@@ -1,6 +1,6 @@
 import { type SuitType } from "@/features/suit";
 
-import { CourtRanks } from "@/features/court/data/constants";
+import type { CourtRanks } from "@/features/court/data/constants";
 
 export type CourtRank = (typeof CourtRanks)[number];
 

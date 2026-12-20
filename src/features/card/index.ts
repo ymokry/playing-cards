@@ -121,7 +121,7 @@ type GetCardOptions =
   | { type: typeof CardTypes.PLAYING; suit: SuitType; rank: RankType };
 
 export default {
-  get: (options: GetCardOptions) => {
+  get: (options: GetCardOptions): string => {
     let layout: SVGElement;
 
     switch (options.type) {

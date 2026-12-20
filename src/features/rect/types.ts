@@ -1,3 +1,3 @@
-import { RectTypes } from "@/features/rect/data/constants";
+import type { RectTypes } from "@/features/rect/data/constants";
 
 export type RectType = (typeof RectTypes)[keyof typeof RectTypes];
