@@ -36,6 +36,7 @@ interface ResourcesRegistry {
 }
 
 let loaded = false;
+let loadPromise: Promise<void> | null = null;
 const registry: Readonly<ResourcesRegistry> = {
   [ResourceTypes.SUIT]: Suit.registry,
   [ResourceTypes.RANK]: Rank.registry,
@@ -47,30 +48,32 @@ const registry: Readonly<ResourcesRegistry> = {
 export * as constants from "@/features/resources/data/constants";
 
 export default {
-  load: async (): Promise<void> => {
-    assert(!loaded, "Should only be loaded once");
+  load: (): Promise<void> => {
+    loadPromise ??= (async (): Promise<void> => {
+      const resourcePromises: Promise<void>[] = [];
 
-    const resourcePromises: Promise<void>[] = [];
+      registry[ResourceTypes.SUIT].forEach((suit) => {
+        resourcePromises.push(suit.prepare());
+      });
 
-    registry[ResourceTypes.SUIT].forEach((suit) => {
-      resourcePromises.push(suit.prepare());
-    });
+      registry[ResourceTypes.RANK].forEach((rank) => {
+        resourcePromises.push(rank.prepare());
+      });
 
-    registry[ResourceTypes.RANK].forEach((rank) => {
-      resourcePromises.push(rank.prepare());
-    });
+      registry[ResourceTypes.COURT].forEach((court) => {
+        resourcePromises.push(court.prepare());
+      });
 
-    registry[ResourceTypes.COURT].forEach((court) => {
-      resourcePromises.push(court.prepare());
-    });
+      registry[ResourceTypes.PATTERN].forEach((pattern) => {
+        resourcePromises.push(pattern.prepare());
+      });
 
-    registry[ResourceTypes.PATTERN].forEach((pattern) => {
-      resourcePromises.push(pattern.prepare());
-    });
+      await Promise.all(resourcePromises);
 
-    await Promise.all(resourcePromises);
+      loaded = true;
+    })();
 
-    loaded = true;
+    return loadPromise;
   },
   getSuit: (type: SuitType): SuitSymbol => {
     assert(loaded, "Must be loaded before use");
@@ -109,6 +112,8 @@ export default {
     return resource.pattern;
   },
   getRect: (type: RectType): RectDef => {
+    assert(loaded, "Must be loaded before use");
+
     const resource = registry[ResourceTypes.RECT].get(type);
 
     assert(resource, `Rect ${type} doesn't exist`);
