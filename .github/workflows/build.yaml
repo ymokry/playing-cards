@@ -18,7 +18,7 @@ jobs:
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
       - name: Install and Build
         run: |
-          bun install
+          bun install --frozen-lockfile
           bun run typecheck
           bun run test
           bun run build
