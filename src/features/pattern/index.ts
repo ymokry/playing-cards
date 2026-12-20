@@ -46,7 +46,7 @@ class Pattern {
       [svgConstants.attributesGroupName]: {
         [svgConstants.AttributeNames.FILL]: `url(#${PatternIDs[type]})`,
         ...attributes,
-        ...(Boolean(radius) && {
+        ...(radius !== undefined && {
           [svgConstants.AttributeNames.RX]: radius,
           [svgConstants.AttributeNames.RY]: radius,
         }),
