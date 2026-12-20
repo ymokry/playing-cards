@@ -51,6 +51,10 @@ export const saveCard = (
   cardName: string,
   cardContent: string
 ): Promise<number> => {
+  if (!/^[a-z0-9_-]+$/i.test(cardName)) {
+    throw new Error(`Invalid card name: ${cardName}`);
+  }
+
   const file = Bun.file(path.resolve(paths.dist, `${cardName}.svg`), {
     type: "image/svg+xml",
   });
