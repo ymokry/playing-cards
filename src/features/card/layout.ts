@@ -7,7 +7,6 @@ import {
 } from "@/features/rank";
 import { type CourtRank, type CourtUseOptions } from "@/features/court";
 import { type RectUseOptions } from "@/features/rect";
-import { type PatternRectOptions } from "@/features/pattern";
 import { constants as resourceConstants } from "@/features/resources";
 import { constants as svgConstants } from "@/features/svg";
 
@@ -18,9 +17,6 @@ export type LayoutElement =
       typeof svgConstants.AttributeNames.STROKE
     >)
   | ({ type: typeof resourceConstants.ResourceTypes.SUIT } & SuitUseOptions)
-  | ({
-      type: typeof resourceConstants.ResourceTypes.PATTERN;
-    } & PatternRectOptions)
   | ({ type: typeof resourceConstants.ResourceTypes.RECT } & RectUseOptions);
 
 export interface Layout {
