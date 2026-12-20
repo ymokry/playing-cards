@@ -9,7 +9,7 @@
   },
   "lint-staged": {
     "*.{json,md,yaml}": "prettier --write",
-    "*.{ts}": [
+    "*.ts": [
       "prettier --write"
     ]
   },
