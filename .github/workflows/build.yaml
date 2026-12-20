@@ -23,6 +23,8 @@ jobs:
       - name: Install and Build
         run: |
           bun install --frozen-lockfile
+          bun run lint
+          bun run format
           bun run typecheck
           bun run test
           bun run build
