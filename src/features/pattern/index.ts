@@ -2,12 +2,10 @@ import assert from "node:assert";
 import { Palette } from "@/data/constants";
 import { constants as svgConstants, type RectAttributes } from "@/features/svg";
 import { getAsset } from "@/utils/file";
-import { getParsingErrorMessage } from "@/utils/schema";
 import loadAsset from "@/features/resources/utils/loadAsset";
 
 import { PatternIDs, PatternTypes } from "@/features/pattern/data/constants";
 import schema, {
-  type PatternSVG,
   type PatternDef,
   type PatternRect,
 } from "@/features/pattern/schema";
@@ -25,15 +23,22 @@ export type PatternRectOptions = Required<
 > & { radius?: number };
 
 class Pattern {
+  private static registryMap: PatternRegistry | null = null;
   private readonly type: PatternType;
-  private resource: PatternSVG | null = null;
+  private cachedPattern: PatternDef | null = null;
 
   static get registry(): PatternRegistry {
+    if (this.registryMap) {
+      return this.registryMap;
+    }
+
     const registry = new Map<PatternType, Pattern>();
 
     Object.values(PatternTypes).forEach((pattern) => {
       registry.set(pattern, new Pattern(pattern));
     });
+
+    this.registryMap = registry;
 
     return registry;
   }
@@ -42,7 +47,7 @@ class Pattern {
     type: PatternType,
     { radius, ...attributes }: PatternRectOptions
   ): PatternRect {
-    const result = schema.rect.safeParse({
+    return {
       [svgConstants.attributesGroupName]: {
         [svgConstants.AttributeNames.FILL]: `url(#${PatternIDs[type]})`,
         ...attributes,
@@ -51,11 +56,7 @@ class Pattern {
           [svgConstants.AttributeNames.RY]: radius,
         }),
       },
-    });
-
-    assert(result.success, getParsingErrorMessage(result.error));
-
-    return result.data;
+    };
   }
 
   constructor(type: PatternType) {
@@ -63,17 +64,11 @@ class Pattern {
   }
 
   async prepare(): Promise<void> {
-    assert(!this.resource, "Should only be prepared once");
+    assert(!this.cachedPattern, "Should only be prepared once");
 
     const file = getAsset({ type: "pattern", pattern: this.type });
-
-    this.resource = await loadAsset(file, schema.svg);
-  }
-
-  get pattern(): PatternDef {
-    assert(this.resource, "Must be prepared before use");
-
-    const resourceContent = this.resource[svgConstants.ElementNames.SVG];
+    const resource = await loadAsset(file, schema.svg);
+    const resourceContent = resource[svgConstants.ElementNames.SVG];
     const resourceAttributes =
       resourceContent[svgConstants.attributesGroupName];
     const resourcePathAttributes =
@@ -81,7 +76,7 @@ class Pattern {
         svgConstants.attributesGroupName
       ];
 
-    const result = schema.pattern.safeParse({
+    this.cachedPattern = {
       [svgConstants.attributesGroupName]: {
         [svgConstants.AttributeNames.ID]: PatternIDs[this.type],
         [svgConstants.AttributeNames.WIDTH]:
@@ -102,11 +97,13 @@ class Pattern {
           }),
         },
       },
-    });
+    };
+  }
 
-    assert(result.success, getParsingErrorMessage(result.error));
+  get pattern(): PatternDef {
+    assert(this.cachedPattern, "Must be prepared before use");
 
-    return result.data;
+    return this.cachedPattern;
   }
 }
 

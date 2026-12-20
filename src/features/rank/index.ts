@@ -2,15 +2,10 @@ import assert from "node:assert";
 import { Palette } from "@/data/constants";
 import { constants as svgConstants, type UseAttributes } from "@/features/svg";
 import { getAsset } from "@/utils/file";
-import { getParsingErrorMessage } from "@/utils/schema";
 import loadAsset from "@/features/resources/utils/loadAsset";
 
 import { RankIDs, RanksTypes } from "@/features/rank/data/constants";
-import schema, {
-  type RankSVG,
-  type RankSymbol,
-  type RankUse,
-} from "@/features/rank/schema";
+import schema, { type RankSymbol, type RankUse } from "@/features/rank/schema";
 import removeDefaultRankStroke from "@/features/rank/utils/removeDefaultRankStroke";
 import { type RankType } from "@/features/rank/types";
 
@@ -25,32 +20,35 @@ export type RankUseOptions = Required<
 > & { size: number };
 
 class Rank {
+  private static registryMap: RanksRegistry | null = null;
   private readonly type: RankType;
-  private resource: RankSVG | null = null;
+  private cachedSymbol: RankSymbol | null = null;
 
   static get registry(): RanksRegistry {
+    if (this.registryMap) {
+      return this.registryMap;
+    }
+
     const registry = new Map<RankType, Rank>();
 
     Object.values(RanksTypes).forEach((rank) => {
       registry.set(rank, new Rank(rank));
     });
 
+    this.registryMap = registry;
+
     return registry;
   }
 
   static use(type: RankType, { size, ...attributes }: RankUseOptions): RankUse {
-    const result = schema.use.safeParse({
+    return {
       [svgConstants.attributesGroupName]: {
         [svgConstants.AttributeNames.XLINK_HREF]: `#${RankIDs[type]}`,
         [svgConstants.AttributeNames.WIDTH]: size,
         [svgConstants.AttributeNames.HEIGHT]: size,
         ...attributes,
       },
-    });
-
-    assert(result.success, getParsingErrorMessage(result.error));
-
-    return result.data;
+    };
   }
 
   constructor(type: RankType) {
@@ -58,17 +56,11 @@ class Rank {
   }
 
   async prepare(): Promise<void> {
-    assert(!this.resource, "Should only be prepared once");
+    assert(!this.cachedSymbol, "Should only be prepared once");
 
     const file = getAsset({ type: "rank", rank: this.type });
-
-    this.resource = await loadAsset(file, schema.svg, removeDefaultRankStroke);
-  }
-
-  get symbol(): RankSymbol {
-    assert(this.resource, "Must be prepared before use");
-
-    const resourceContent = this.resource[svgConstants.ElementNames.SVG];
+    const resource = await loadAsset(file, schema.svg, removeDefaultRankStroke);
+    const resourceContent = resource[svgConstants.ElementNames.SVG];
     const resourceAttributes =
       resourceContent[svgConstants.attributesGroupName];
     const resourcePathAttributes =
@@ -76,7 +68,7 @@ class Rank {
         svgConstants.attributesGroupName
       ];
 
-    const result = schema.symbol.safeParse({
+    this.cachedSymbol = {
       [svgConstants.attributesGroupName]: {
         [svgConstants.AttributeNames.ID]: RankIDs[this.type],
         [svgConstants.AttributeNames.VIEW_BOX]:
@@ -95,11 +87,13 @@ class Rank {
             resourcePathAttributes[svgConstants.AttributeNames.STROKE_WIDTH],
         },
       },
-    });
+    };
+  }
 
-    assert(result.success, getParsingErrorMessage(result.error));
+  get symbol(): RankSymbol {
+    assert(this.cachedSymbol, "Must be prepared before use");
 
-    return result.data;
+    return this.cachedSymbol;
   }
 }
 

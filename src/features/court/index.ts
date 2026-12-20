@@ -3,12 +3,10 @@ import { type RankType } from "@/features/rank";
 import { constants as suitConstants } from "@/features/suit";
 import { constants as svgConstants, type UseAttributes } from "@/features/svg";
 import { getAsset } from "@/utils/file";
-import { getParsingErrorMessage } from "@/utils/schema";
 import loadAsset from "@/features/resources/utils/loadAsset";
 
 import { CourtIDs, CourtRanks } from "@/features/court/data/constants";
 import schema, {
-  type CourtSVG,
   type CourtSymbol,
   type CourtUse,
 } from "@/features/court/schema";
@@ -25,10 +23,15 @@ export type CourtUseOptions = Required<
 >;
 
 class Court {
+  private static registryMap: CourtsRegistry | null = null;
   private readonly type: CourtCard;
-  private resource: CourtSVG | null = null;
+  private cachedSymbol: CourtSymbol | null = null;
 
   static get registry(): CourtsRegistry {
+    if (this.registryMap) {
+      return this.registryMap;
+    }
+
     const registry = new Map<CourtCard, Court>();
 
     Object.values(suitConstants.SuitTypes).forEach((suit) => {
@@ -39,20 +42,18 @@ class Court {
       });
     });
 
+    this.registryMap = registry;
+
     return registry;
   }
 
   static use(type: CourtCard, options: CourtUseOptions): CourtUse {
-    const result = schema.use.safeParse({
+    return {
       [svgConstants.attributesGroupName]: {
         [svgConstants.AttributeNames.XLINK_HREF]: `#${CourtIDs[type]}`,
         ...options,
       },
-    });
-
-    assert(result.success, getParsingErrorMessage(result.error));
-
-    return result.data;
+    };
   }
 
   static isCourtRank(type: RankType): type is CourtRank {
@@ -64,23 +65,17 @@ class Court {
   }
 
   async prepare(): Promise<void> {
-    assert(!this.resource, "Should only be prepared once");
+    assert(!this.cachedSymbol, "Should only be prepared once");
 
     const file = getAsset({ type: "court", court: this.type });
-
-    this.resource = await loadAsset(file, schema.svg, setCourtColor);
-  }
-
-  get symbol(): CourtSymbol {
-    assert(this.resource, "Must be prepared before use");
-
-    const resourceContent = this.resource[svgConstants.ElementNames.SVG];
+    const resource = await loadAsset(file, schema.svg, setCourtColor);
+    const resourceContent = resource[svgConstants.ElementNames.SVG];
     const {
       [svgConstants.AttributeNames.XMLNS]: _drop,
       ...resourceAttributes
     } = resourceContent[svgConstants.attributesGroupName];
 
-    const result = schema.symbol.safeParse({
+    this.cachedSymbol = {
       [svgConstants.attributesGroupName]: {
         [svgConstants.AttributeNames.ID]: CourtIDs[this.type],
         ...resourceAttributes,
@@ -88,11 +83,13 @@ class Court {
       [svgConstants.ElementNames.PATH]:
         resourceContent[svgConstants.ElementNames.PATH],
       [svgConstants.ElementNames.USE]: getCourtSuits(this.type),
-    });
+    };
+  }
 
-    assert(result.success, getParsingErrorMessage(result.error));
+  get symbol(): CourtSymbol {
+    assert(this.cachedSymbol, "Must be prepared before use");
 
-    return result.data;
+    return this.cachedSymbol;
   }
 }
 

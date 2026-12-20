@@ -2,15 +2,10 @@ import assert from "node:assert";
 import { Palette, type Color } from "@/data/constants";
 import { constants as svgConstants, type UseAttributes } from "@/features/svg";
 import { getAsset } from "@/utils/file";
-import { getParsingErrorMessage } from "@/utils/schema";
 import loadAsset from "@/features/resources/utils/loadAsset";
 
 import { SuitIDs, SuitTypes } from "@/features/suit/data/constants";
-import schema, {
-  type SuitSVG,
-  type SuitSymbol,
-  type SuitUse,
-} from "@/features/suit/schema";
+import schema, { type SuitSymbol, type SuitUse } from "@/features/suit/schema";
 import { type SuitType } from "@/features/suit/types";
 
 export type SuitsRegistry = Map<SuitType, Suit>;
@@ -25,32 +20,35 @@ export type SuitUseOptions = Required<
   };
 
 class Suit {
+  private static registryMap: SuitsRegistry | null = null;
   private readonly type: SuitType;
-  private resource: SuitSVG | null = null;
+  private cachedSymbol: SuitSymbol | null = null;
 
   static get registry(): SuitsRegistry {
+    if (this.registryMap) {
+      return this.registryMap;
+    }
+
     const registry = new Map<SuitType, Suit>();
 
     Object.values(SuitTypes).forEach((suit) => {
       registry.set(suit, new Suit(suit));
     });
 
+    this.registryMap = registry;
+
     return registry;
   }
 
   static use(type: SuitType, { size, ...attributes }: SuitUseOptions): SuitUse {
-    const result = schema.use.safeParse({
+    return {
       [svgConstants.attributesGroupName]: {
         [svgConstants.AttributeNames.XLINK_HREF]: `#${SuitIDs[type]}`,
         [svgConstants.AttributeNames.WIDTH]: size,
         [svgConstants.AttributeNames.HEIGHT]: size,
         ...attributes,
       },
-    });
-
-    assert(result.success, getParsingErrorMessage(result.error));
-
-    return result.data;
+    };
   }
 
   static getColorBySuit(type: SuitType): Color {
@@ -67,17 +65,11 @@ class Suit {
   }
 
   async prepare(): Promise<void> {
-    assert(!this.resource, "Should only be prepared once");
+    assert(!this.cachedSymbol, "Should only be prepared once");
 
     const file = getAsset({ type: "suit", suit: this.type });
-
-    this.resource = await loadAsset(file, schema.svg);
-  }
-
-  get symbol(): SuitSymbol {
-    assert(this.resource, "Must be prepared before use");
-
-    const resourceContent = this.resource[svgConstants.ElementNames.SVG];
+    const resource = await loadAsset(file, schema.svg);
+    const resourceContent = resource[svgConstants.ElementNames.SVG];
     const resourceAttributes =
       resourceContent[svgConstants.attributesGroupName];
     const resourcePathAttributes =
@@ -85,7 +77,7 @@ class Suit {
         svgConstants.attributesGroupName
       ];
 
-    const result = schema.symbol.safeParse({
+    this.cachedSymbol = {
       [svgConstants.attributesGroupName]: {
         [svgConstants.AttributeNames.ID]: SuitIDs[this.type],
         [svgConstants.AttributeNames.VIEW_BOX]:
@@ -98,11 +90,13 @@ class Suit {
             resourcePathAttributes[svgConstants.AttributeNames.D],
         },
       },
-    });
+    };
+  }
 
-    assert(result.success, getParsingErrorMessage(result.error));
+  get symbol(): SuitSymbol {
+    assert(this.cachedSymbol, "Must be prepared before use");
 
-    return result.data;
+    return this.cachedSymbol;
   }
 }
 
