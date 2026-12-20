@@ -82,7 +82,9 @@ const getElements = (
         break;
       }
       default: {
-        break;
+        const exhaustive: never = item;
+
+        throw new Error(`Unknown element type: ${JSON.stringify(exhaustive)}`);
       }
     }
   });
