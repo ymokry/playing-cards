@@ -5,7 +5,7 @@ import Suit, {
   type SuitUseOptions,
 } from "@/features/suit";
 import { constants as rankConstants } from "@/features/rank";
-import { constants as svgConstants, type UseContent } from "@/features/svg";
+import { type UseContent } from "@/features/svg";
 
 import { type CourtCard } from "@/features/court/types";
 
