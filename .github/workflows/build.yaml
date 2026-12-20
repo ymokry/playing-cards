@@ -35,11 +35,11 @@ jobs:
 
           # Initialize new Git repository
           git init
-          git remote add origin https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
 
           # Add and commit changes
           git add .
           git commit -m "release: $(date -u +"%Y-%m-%dT%H:%M:%SZ")"
 
           # Force push to the dist branch
-          git push --force origin dist
+          git -c credential.helper='!f() { echo username=x-access-token; echo "password=${GITHUB_TOKEN}"; }; f' push --force origin dist
