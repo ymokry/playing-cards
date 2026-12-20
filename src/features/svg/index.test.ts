@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import Svg from "@/features/svg";
+import Svg, { schema } from "@/features/svg";
 
 const validSvg =
   '<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36">' +
@@ -18,4 +18,23 @@ test("Svg.parse rejects unknown elements", () => {
   expect(() =>
     Svg.parse(validSvg.replace("</svg>", "<circle/></svg>"))
   ).toThrow();
+});
+
+test("Svg.parse rejects malformed numeric attributes", () => {
+  for (const value of ["", "12px", "+12", "1e2", "1.", "--1"]) {
+    expect(() =>
+      Svg.parse(validSvg.replace('width="36"', `width="${value}"`))
+    ).toThrow();
+  }
+});
+
+test("numeric schema accepts valid values and rejects invalid types", () => {
+  expect(schema.attributes.width.safeParse(36).success).toBe(true);
+  expect(schema.attributes.width.safeParse("36").success).toBe(true);
+  expect(schema.attributes.width.safeParse(".5").success).toBe(true);
+  expect(schema.attributes.x.safeParse("-1.5").success).toBe(true);
+
+  for (const value of [null, [], "", "12px", -1]) {
+    expect(schema.attributes.width.safeParse(value).success).toBe(false);
+  }
 });

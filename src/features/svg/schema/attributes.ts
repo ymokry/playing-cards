@@ -16,8 +16,13 @@ const paletteValueSchema = z.enum([
   Palette.RED,
   Palette.WHITE,
 ]);
-const pxValueSchema = z.coerce.number().nonnegative();
-const coordinateValueSchema = z.coerce.number();
+const numericStringSchema = z
+  .string()
+  .regex(/^-?(?:\d+(?:\.\d+)?|\.\d+)$/)
+  .transform(Number);
+const numericValueSchema = z.union([z.number(), numericStringSchema]);
+const pxValueSchema = numericValueSchema.refine((value) => value >= 0);
+const coordinateValueSchema = numericValueSchema;
 const strokeTypeSchema = z.enum([StrokeTypes.ROUND, StrokeTypes.SQUARE]);
 
 export default {
