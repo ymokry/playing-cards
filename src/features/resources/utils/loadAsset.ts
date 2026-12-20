@@ -14,10 +14,25 @@ const loadAsset = async <Type>(
   assert(canRead, `Cannot find ${file.name} asset`);
 
   const content = await file.text();
-  const svg = transform(content);
+
+  let svg: SVGElement;
+
+  try {
+    svg = transform(content);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+
+    throw new Error(`Cannot parse ${file.name} asset: ${message}`, {
+      cause: error,
+    });
+  }
+
   const result = assetSchema.safeParse(svg);
 
-  assert(result.success, getParsingErrorMessage(result.error));
+  assert(
+    result.success,
+    `Cannot parse ${file.name} asset: ${getParsingErrorMessage(result.error)}`
+  );
 
   return result.data;
 };

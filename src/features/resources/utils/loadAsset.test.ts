@@ -39,13 +39,15 @@ test("loadAsset reports a missing asset", async () => {
 });
 
 test("loadAsset rejects malformed SVG with schema details", async () => {
-  await expect(
-    loadAsset(Bun.file(malformedFile), schema.elements.svg.element)
-  ).rejects.toThrow('"code": "unrecognized_keys"');
+  const load = loadAsset(Bun.file(malformedFile), schema.elements.svg.element);
+
+  await expect(load).rejects.toThrow(`Cannot parse ${malformedFile} asset`);
+  await expect(load).rejects.toThrow('"code": "unrecognized_keys"');
 });
 
 test("loadAsset rejects an asset that does not match its schema", async () => {
-  await expect(
-    loadAsset(Bun.file(validFile), schema.elements.pattern.element)
-  ).rejects.toThrow("invalid_union");
+  const load = loadAsset(Bun.file(validFile), schema.elements.pattern.element);
+
+  await expect(load).rejects.toThrow(`Cannot parse ${validFile} asset`);
+  await expect(load).rejects.toThrow("invalid_union");
 });
